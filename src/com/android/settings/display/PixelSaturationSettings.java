@@ -38,7 +38,7 @@ public final class PixelSaturationSettings extends SettingsPreferenceFragment {
     private int mPage;
 
     private static boolean available(Context context) {
-        return RrPixelDevice.isPixel() && context.getPackageManager().hasSystemFeature(
+        return RrPixelDevice.supportsPortableFeatures(context) && context.getPackageManager().hasSystemFeature(
                 "org.resurrectedremix.feature.PIXEL_SATURATION");
     }
 

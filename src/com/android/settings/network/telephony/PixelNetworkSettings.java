@@ -77,7 +77,7 @@ public final class PixelNetworkSettings extends SettingsPreferenceFragment {
     static boolean available(Context context, int id) {
         UserManager users = context.getSystemService(UserManager.class);
         PackageManager pm = context.getPackageManager();
-        if (!RrPixelDevice.isPhone() || !pm.hasSystemFeature(
+        if (!RrPixelDevice.supportsPortablePhoneFeatures(context) || !pm.hasSystemFeature(
                 "org.resurrectedremix.feature.PIXEL_NETWORK")
                 || !pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_RADIO_ACCESS)
                 || users == null || !users.isAdminUser()
@@ -122,7 +122,7 @@ public final class PixelNetworkSettings extends SettingsPreferenceFragment {
         });
         policy = findPreference("policy");
         policy.setOnPreferenceClickListener(p -> {
-            if (!Build.IS_DEBUGGABLE || !valid() || monitor == null) return false;
+            if (!canChangeCarrierPolicy() || !valid() || monitor == null) return false;
             CharSequence[] labels = policyLabels();
             dialog = new AlertDialog.Builder(requireContext()).setTitle(policy.getTitle())
                     .setItems(labels, (d, which) -> {
@@ -134,7 +134,7 @@ public final class PixelNetworkSettings extends SettingsPreferenceFragment {
             return true;
         });
         tests = findPreference("tests");
-        tests.setVisible(Build.IS_DEBUGGABLE);
+        tests.setVisible(canChangeCarrierPolicy());
         tests.setEnabled(false);
         for (String key : KEYS) {
             SwitchPreferenceCompat pref = findPreference(key);
@@ -152,6 +152,11 @@ public final class PixelNetworkSettings extends SettingsPreferenceFragment {
             confirm(p.getTitle(), null);
             return true;
         });
+    }
+
+    // NX809J gets read-only diagnostics, never Pixel modem/carrier overrides.
+    private static boolean canChangeCarrierPolicy() {
+        return Build.IS_DEBUGGABLE && RrPixelDevice.isPhone();
     }
 
     private static boolean inverted(String key) {
@@ -206,11 +211,12 @@ public final class PixelNetworkSettings extends SettingsPreferenceFragment {
             PersistableBundle config = carrier.getConfigForSubId(subId);
             if (!isConfigForIdentifiedCarrier(config)) return null;
             int[] modes = config.getIntArray(KEY_CARRIER_NR_AVAILABILITIES_INT_ARRAY);
-            if (modes != null && RrPixelDevice.supportsSmart5g()) {
+            if (modes != null && (RrPixelDevice.supportsSmart5g()
+                    || RrPixelDevice.isExperimentalNx809jDevice())) {
                 for (int i = 0; i < NR_POLICIES.length; i++) {
                     if (sameModes(modes, NR_POLICIES[i])) {
                         policy.setSummary(policyLabels()[i]);
-                        policy.setSelectable(Build.IS_DEBUGGABLE);
+                        policy.setSelectable(canChangeCarrierPolicy());
                         break;
                     }
                 }
@@ -220,7 +226,7 @@ public final class PixelNetworkSettings extends SettingsPreferenceFragment {
                 pref.setEnabled(config.containsKey(key));
                 pref.setChecked(config.getBoolean(key) ^ inverted(key));
             }
-            tests.setEnabled(Build.IS_DEBUGGABLE);
+            tests.setEnabled(canChangeCarrierPolicy());
             return config;
         } catch (RuntimeException e) {
             Log.w(TAG, "Carrier config unavailable", e);
@@ -238,7 +244,7 @@ public final class PixelNetworkSettings extends SettingsPreferenceFragment {
     }
 
     private void confirm(CharSequence title, PersistableBundle change) {
-        if (!Build.IS_DEBUGGABLE || !valid() || monitor == null) return;
+        if (!canChangeCarrierPolicy() || !valid() || monitor == null) return;
         dialog = new AlertDialog.Builder(requireContext()).setTitle(title)
                 .setMessage(change == null ? R.string.rr_net_reset_warning : R.string.rr_net_warning)
                 .setNegativeButton(R.string.rr_net_cancel, null)
@@ -260,7 +266,7 @@ public final class PixelNetworkSettings extends SettingsPreferenceFragment {
     }
 
     private void apply(PersistableBundle change) {
-        if (!Build.IS_DEBUGGABLE || !isResumed() || refresh() == null) return;
+        if (!canChangeCarrierPolicy() || !isResumed() || refresh() == null) return;
         policy.setSelectable(false);
         tests.setEnabled(false);
         try {

@@ -18,7 +18,7 @@ public final class PixelIndicatorPreferenceController extends TogglePreferenceCo
     @Override
     public int getAvailabilityStatus() {
         PackageManager pm = mContext.getPackageManager();
-        return RrPixelDevice.isPhone()
+        return RrPixelDevice.supportsPortablePhoneFeatures(mContext)
                 && pm.hasSystemFeature("org.resurrectedremix.feature.PIXEL_INDICATORS")
                 && pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
                 && mContext.getSystemService(UserManager.class).isAdminUser()
