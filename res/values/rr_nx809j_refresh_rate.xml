@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="nx809j_refresh_rate_title">Refresh rate</string>
+    <string name="nx809j_refresh_rate_auto">Auto (up to %1$d Hz)</string>
+    <string name="nx809j_refresh_rate_hz">%1$d Hz</string>
+    <string name="nx809j_refresh_rate_custom">Custom refresh rate</string>
+</resources>

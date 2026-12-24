@@ -198,6 +198,12 @@
             settings:controller="com.android.settings.display.DisplayWhiteBalancePreferenceController"/>
 
         <ListPreference
+            android:key="nx809j_refresh_rate"
+            android:title="@string/nx809j_refresh_rate_title"
+            android:persistent="false"
+            settings:controller="com.android.settings.display.Nx809jRefreshRatePreferenceController" />
+
+        <ListPreference
             android:key="max_refresh_rate"
             android:title="@string/max_refresh_rate_title"
             android:summary="@string/summary_placeholder"
