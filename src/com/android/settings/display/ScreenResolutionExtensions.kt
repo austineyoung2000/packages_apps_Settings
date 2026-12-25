@@ -46,6 +46,9 @@ private fun Context.getSortedResolutionList(): List<Point>? {
 /** Return true if the device contains exactly two resolutions. */
 fun Context.checkSupportedResolutions(): Boolean {
     val resolutionList = getSortedResolutionList() ?: return false
+    if (Nx809jResolutionDialog.enabled(this)) {
+        return resolutionList == listOf(Point(1064, 2352), Point(1216, 2688))
+    }
     val highWidth = resolutionList[HIGHRESOLUTION_IDX].x
     val fullWidth = resolutionList[FULLRESOLUTION_IDX].x
     return highWidth != 0 && fullWidth != 0
@@ -78,6 +81,7 @@ private fun Context.getPreferMode(width: Int): Display.Mode? {
 
 /** Using display manager to set the display mode. */
 fun Context.setDisplayModeByWidth(width: Int) {
+    check(!Nx809jResolutionDialog.enabled(this)) { "Use the guarded resolution Settings screen" }
     val display = getDefaultDisplay() ?: return
     val mode = getPreferMode(width)
     if (mode == null) {

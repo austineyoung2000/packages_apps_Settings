@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nx809j_resolution_confirm_title">Keep this resolution?</string>
+    <string name="nx809j_resolution_applying">Applying the experimental resolution…</string>
+    <string name="nx809j_resolution_countdown">Keep this resolution for the current boot session? The phone will recover to its native resolution if you do not confirm within %1$d seconds.</string>
+    <string name="nx809j_resolution_waiting">Waiting for the screen resolution to change. Recovery in %1$d seconds.</string>
+    <string name="nx809j_resolution_keep">Keep resolution</string>
+    <string name="nx809j_resolution_revert">Revert</string>
+    <string name="nx809j_resolution_unavailable">Resolution change not ready. Native recovery remains enabled.</string>
+</resources>

@@ -26,6 +26,9 @@ import android.text.SpannableString;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
+import android.widget.Toast;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -63,6 +66,42 @@ public class ScreenResolutionFragment extends RadioButtonPickerFragment {
 
     private IllustrationPreference mImagePreference;
     private DisplayObserver mDisplayObserver;
+
+    private int mLastGuardedWidth;
+    private final DisplayManager.DisplayListener mGuardedListener =
+            new DisplayManager.DisplayListener() {
+                @Override public void onDisplayAdded(int id) {}
+                @Override public void onDisplayRemoved(int id) {}
+                @Override public void onDisplayChanged(int id) {
+                    if (id != Display.DEFAULT_DISPLAY || !isAdded()
+                            || getPreferenceScreen() == null) return;
+                    int width = getDisplayMode().getPhysicalWidth();
+                    if (width != mLastGuardedWidth) {
+                        mLastGuardedWidth = width;
+                        updateCandidates();
+                    }
+                }
+            };
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (Nx809jResolutionDialog.enabled(getContext())) {
+            mLastGuardedWidth = getDisplayMode().getPhysicalWidth();
+            if (getPreferenceScreen() != null) updateCandidates();
+            requireContext().getSystemService(DisplayManager.class).registerDisplayListener(
+                    mGuardedListener, new Handler(Looper.getMainLooper()));
+        }
+    }
+
+    @Override
+    public void onStop() {
+        if (Nx809jResolutionDialog.enabled(getContext())) {
+            requireContext().getSystemService(DisplayManager.class)
+                    .unregisterDisplayListener(mGuardedListener);
+        }
+        super.onStop();
+    }
 
     private int mHighWidth;
     private int mFullWidth;
@@ -156,6 +195,9 @@ public class ScreenResolutionFragment extends RadioButtonPickerFragment {
     /** Using display manager to set the display mode. */
     @VisibleForTesting
     public void setDisplayMode(final int width) {
+        if (Nx809jResolutionDialog.enabled(getContext())) {
+            throw new IllegalStateException("Use guarded resolution UI");
+        }
         mDisplayObserver.startObserve();
         ScreenResolutionExtensionsKt.setDisplayModeByWidth(getContext(), width);
     }
@@ -188,6 +230,7 @@ public class ScreenResolutionFragment extends RadioButtonPickerFragment {
 
     @Override
     protected boolean setDefaultKey(final String key) {
+        if (Nx809jResolutionDialog.enabled(getContext())) return false;
         int width = getWidthForResoluitonKey(key);
         if (width < 0) {
             return false;
@@ -203,6 +246,22 @@ public class ScreenResolutionFragment extends RadioButtonPickerFragment {
     public void onRadioButtonClicked(SelectorWithWidgetPreference selected) {
         String selectedKey = selected.getKey();
         int selectedWidth = getWidthForResoluitonKey(selectedKey);
+        if (Nx809jResolutionDialog.enabled(getContext())) {
+            if (getDisplayMode().getPhysicalWidth() == selectedWidth) return;
+            if (selectedWidth == Nx809jResolutionDialog.NATIVE_WIDTH) {
+                if (!Nx809jResolutionDialog.restoreNative()) {
+                    Toast.makeText(requireContext(), R.string.nx809j_resolution_unavailable,
+                            Toast.LENGTH_SHORT).show();
+                }
+            } else if (selectedWidth == Nx809jResolutionDialog.LOW_WIDTH
+                    && !getChildFragmentManager().isStateSaved()
+                    && getChildFragmentManager().findFragmentByTag(
+                            Nx809jResolutionDialog.TAG) == null) {
+                new Nx809jResolutionDialog().showNow(getChildFragmentManager(),
+                        Nx809jResolutionDialog.TAG);
+            }
+            return;
+        }
         if (!mDisplayObserver.setPendingResolutionChange(selectedWidth)) {
             return;
         }
