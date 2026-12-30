@@ -21,6 +21,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
+import android.os.Build;
+import android.os.SystemProperties;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
@@ -75,9 +77,11 @@ public final class PeriodicJobManager {
         // Cancels the previous alert job and schedules the next one.
         ThreadUtils.getBackgroundExecutor().execute(
                 () -> {
-                    final PendingIntent pendingIntent = getPendingIntent();
-                    cancelJob(pendingIntent);
-                    scheduleNextJobAlarm(fromBoot, pendingIntent);
+                    synchronized (this) {
+                        final PendingIntent pendingIntent = getPendingIntent();
+                        cancelJob(pendingIntent);
+                        scheduleNextJobAlarm(fromBoot, pendingIntent);
+                    }
                 }
         );
     }
@@ -85,9 +89,20 @@ public final class PeriodicJobManager {
     @WorkerThread
     private void scheduleNextJobAlarm(
             final boolean fromBoot, final PendingIntent pendingIntent) {
+        final boolean nx809j = "NX809J".equalsIgnoreCase(Build.DEVICE)
+                || "canoe".equalsIgnoreCase(Build.DEVICE);
+        final boolean optIn = nx809j
+                && SystemProperties.getBoolean("persist.sys.rm.doze_offline", false);
+        final int requested = optIn
+                ? SystemProperties.getInt("persist.sys.rm.batteryjob_hours", 6) : 1;
+        final int everyHours = requested == 0 || requested == 6 ? requested : 1;
+        if (everyHours == 0) return; // refreshJob already canceled the previous alarm
         final long currentTimeMillis = System.currentTimeMillis();
         // Uses the timestamp of next full hour in local timezone.
-        final long triggerAtMillis = getTriggerAtMillis(currentTimeMillis, fromBoot);
+        long triggerAtMillis = getTriggerAtMillis(currentTimeMillis, fromBoot);
+        for (int i = 1; i < everyHours; i++) {
+            triggerAtMillis = TimestampUtils.getNextHourTimestamp(triggerAtMillis);
+        }
         mAlarmManager.setExactAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
         final String timeForLogging = ConvertUtils.utcToLocalTimeForLogging(triggerAtMillis);

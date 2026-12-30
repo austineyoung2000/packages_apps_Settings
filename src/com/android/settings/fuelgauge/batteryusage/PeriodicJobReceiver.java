@@ -21,6 +21,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
+import android.os.Build;
 
 import com.android.settings.fuelgauge.BatteryUsageHistoricalLogEntry.Action;
 import com.android.settings.fuelgauge.batteryusage.bugreport.BatteryUsageLogUtils;
@@ -35,6 +36,15 @@ public final class PeriodicJobReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         try {
+            if (intent != null && "com.android.settings.battery.action.NX809J_RESCHEDULE"
+                    .equals(intent.getAction())) {
+                if (("NX809J".equalsIgnoreCase(Build.DEVICE)
+                        || "canoe".equalsIgnoreCase(Build.DEVICE))
+                        && !BatteryUtils.isAdditionalProfile(context)) {
+                    PeriodicJobManager.getInstance(context).refreshJob(false);
+                }
+                return;
+            }
             loadDataAndRefreshJob(context, intent);
         } catch (Exception e) {
             BatteryUsageLogUtils.writeLog(
@@ -63,3 +73,4 @@ public final class PeriodicJobReceiver extends BroadcastReceiver {
         DatabaseUtils.clearExpiredDataIfNeeded(context);
     }
 }
+
