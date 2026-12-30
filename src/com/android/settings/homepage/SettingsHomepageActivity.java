@@ -263,6 +263,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         setupEdgeToEdge();
         mHomepageStyle = HomepageStyle.get(this);
         setContentView(homepageLayout(mHomepageStyle));
+        Nx809jRedMagicControlEntry.install(this);
 
         mIsTwoPane = ActivityEmbeddingUtils.isAlreadyEmbedded(this);
 
@@ -338,6 +339,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
             recreate();
             return;
         }
+        Nx809jRedMagicControlEntry.install(this);
         if (mIsEmbeddingActivityEnabled) {
             final SplitController splitController = SplitController.getInstance(this);
             mSplitControllerAdapter = new SplitControllerCallbackAdapter(splitController);

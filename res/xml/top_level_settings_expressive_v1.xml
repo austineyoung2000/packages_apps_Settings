@@ -20,6 +20,12 @@
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:key="top_level_settings">
 
+    <!-- Remixer-adjacent RedMagic hardware tile, populated only by the NX809J system app. -->
+    <com.resurrection.settings.homepage.HomepageExtrasCategory
+        android:order="-141"
+        android:key="top_level_rmcontrol_category"
+        android:layout="@layout/settingslib_expressive_untitled_preference_category"/>
+
     <com.resurrection.settings.homepage.HomepageExtrasCategory
         android:order="-140"
         android:key="top_level_device_category"

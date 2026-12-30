@@ -354,6 +354,7 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     @Override
     protected boolean displayTile(Tile tile) {
         return super.displayTile(tile)
+                && !Nx809jRedMagicControlEntry.suppressDuplicate(getActivity(), tile)
                 && (getPreferenceScreenResId() != R.xml.top_level_settings_expressive
                         || HomepageGroups.placeOf(tile) == null);
     }
