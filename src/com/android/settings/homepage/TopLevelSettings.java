@@ -188,6 +188,12 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     }
 
     @Override
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+        super.onCreatePreferences(savedInstanceState, rootKey);
+        refreshNx809jHardwareEntries();
+    }
+
+    @Override
     public void onStart() {
         if (mFirstStarted) {
             mFirstStarted = false;
@@ -195,6 +201,18 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
                     getContext());
         }
         super.onStart();
+        refreshNx809jHardwareEntries();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshNx809jHardwareEntries();
+    }
+
+    void refreshNx809jHardwareEntries() {
+        if (!isAdded() || getPreferenceScreen() == null) return;
+        Nx809jRedMagicControlEntry.installPreference(getActivity(), getPreferenceScreen());
     }
 
     void setDefaultHighlightIfNeeded() {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nx809j_toolbox_title">RedMagic Toolbox</string>
+    <string name="nx809j_toolbox_summary">Advanced hardware customization</string>
+    <string name="nx809j_toolbox_summary_compact">Advanced controls</string>
+    <string name="nx809j_control_summary_compact">Device controls</string>
+</resources>

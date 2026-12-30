@@ -159,6 +159,11 @@
     <uses-permission android:name="android.permission.CONTROL_SIM_AUTO_PIN_MANAGEMENT" />
     <uses-permission android:name="android.permission.MANAGE_COMPUTER_CONTROL_CONSENT" />
 
+    <!-- User-installed Toolbox is optional. Exact package visibility, no new permission. -->
+    <queries>
+        <package android:name="com.elitedarkkaiser.redmagic" />
+    </queries>
+
     <application
             android:name=".SettingsApplication"
             android:label="@string/settings_label"
@@ -175,6 +180,11 @@
             android:appComponentFactory="androidx.core.app.CoreComponentFactory"
             android:gwpAsanMode="always"
             android:enableOnBackInvokedCallback="true">
+
+        <!-- Versioned, NX809J-gated Settings launcher integration contract. -->
+        <meta-data
+            android:name="com.elitedarkkaiser.redmagic.ROM_SETTINGS_ENTRY_VERSION"
+            android:value="1" />
 
         <uses-library android:name="org.apache.http.legacy" />
 

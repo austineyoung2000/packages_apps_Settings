@@ -26,7 +26,10 @@ import static com.android.settings.SettingsActivity.EXTRA_USER_HANDLE;
 import android.animation.LayoutTransition;
 import android.app.ActivityManager;
 import android.app.settings.SettingsEnums;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.Context;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
@@ -37,6 +40,7 @@ import android.content.res.Configuration;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PatternMatcher;
 import android.os.Process;
 import android.os.UserHandle;
 import android.os.UserManager;
@@ -129,6 +133,16 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     private SplitControllerCallbackAdapter mSplitControllerAdapter;
     private SplitInfoCallback mCallback;
     private boolean mAllowUpdateSuggestion = true;
+    private boolean mNx809jPackageReceiverRegistered;
+    private final BroadcastReceiver mNx809jPackageReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent.getData() != null && Nx809jRedMagicControlEntry.isManagedPackage(
+                    intent.getData().getSchemeSpecificPart())) {
+                refreshNx809jHardwareEntries();
+            }
+        }
+    };
 
     /** A listener receiving homepage loaded events. */
     public interface HomepageLoadedListener {
@@ -339,7 +353,20 @@ public class SettingsHomepageActivity extends FragmentActivity implements
             recreate();
             return;
         }
-        Nx809jRedMagicControlEntry.install(this);
+        refreshNx809jHardwareEntries();
+        if (Nx809jRedMagicControlEntry.isNx809j() && !mNx809jPackageReceiverRegistered) {
+            IntentFilter filter = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+            filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+            filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
+            filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+            filter.addDataScheme("package");
+            filter.addDataSchemeSpecificPart(Nx809jRedMagicControlEntry.CONTROL_PACKAGE,
+                    PatternMatcher.PATTERN_LITERAL);
+            filter.addDataSchemeSpecificPart(Nx809jRedMagicControlEntry.TOOLBOX_PACKAGE,
+                    PatternMatcher.PATTERN_LITERAL);
+            registerReceiver(mNx809jPackageReceiver, filter, Context.RECEIVER_EXPORTED);
+            mNx809jPackageReceiverRegistered = true;
+        }
         if (mIsEmbeddingActivityEnabled) {
             final SplitController splitController = SplitController.getInstance(this);
             mSplitControllerAdapter = new SplitControllerCallbackAdapter(splitController);
@@ -349,7 +376,23 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        refreshNx809jHardwareEntries();
+    }
+
+    void refreshNx809jHardwareEntries() {
+        if (!Nx809jRedMagicControlEntry.isNx809j()) return;
+        Nx809jRedMagicControlEntry.install(this);
+        if (mMainFragment != null) mMainFragment.refreshNx809jHardwareEntries();
+    }
+
+    @Override
     protected void onStop() {
+        if (mNx809jPackageReceiverRegistered) {
+            unregisterReceiver(mNx809jPackageReceiver);
+            mNx809jPackageReceiverRegistered = false;
+        }
         super.onStop();
         mAllowUpdateSuggestion = true;
         if (mSplitControllerAdapter != null && mCallback != null) {
@@ -380,6 +423,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         updateHomepageUI();
+        refreshNx809jHardwareEntries();
     }
 
     private void updateSplitLayout() {
