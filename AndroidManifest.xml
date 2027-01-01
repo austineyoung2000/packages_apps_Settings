@@ -6415,6 +6415,18 @@
             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
                        android:value="@string/menu_key_remixer"/>
         </activity>
+        <activity android:name="Settings$RemixerLockWidgetsActivity"
+                  android:label="@string/lockscreen_widgets_title"
+                  android:exported="true">
+            <intent-filter>
+                <action android:name="com.resurrection.settings.LOCK_WIDGETS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.resurrection.settings.lockwidgets.LockWidgetsSettings" />
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_remixer"/>
+        </activity>
         <activity android:name="Settings$RemixerBackupActivity"
                   android:label="@string/backup_title"
                   android:exported="true">
@@ -6456,9 +6468,15 @@
                  android:permission="android.permission.BIND_JOB_SERVICE"
                  android:exported="false" />
 
-        <activity android:name="com.resurrection.settings.animations.AnimationStudioActivity"
+        <!-- RR Backup takes RR customizations into its snapshots through this. -->
+        <provider android:name="com.resurrection.settings.backup.RemixBackupProvider"
+                  android:authorities="com.resurrection.settings.backup"
+                  android:permission="android.permission.BACKUP"
+                  android:exported="true" />
+
+        <activity android:name="com.resurrection.settings.transitions.TransitionsActivity"
                   android:exported="false"
-                  android:label="@string/rr_anim_title"
+                  android:label="@string/transitions_title"
                   android:theme="@style/Theme.Settings.NoActionBar" />
         <activity android:name="com.resurrection.settings.FontActivity"
                   android:exported="false"
@@ -6504,6 +6522,10 @@
                   android:exported="false"
                   android:label="@string/icon_colors_title"
                   android:theme="@style/Theme.Settings.NoActionBar" />
+        <activity android:name="com.resurrection.settings.callicon.CallIconsActivity"
+                  android:exported="false"
+                  android:label="@string/call_icons_title"
+                  android:theme="@style/Theme.Settings.NoActionBar" />
         <activity android:name="com.resurrection.settings.screenoff.ScreenOffActivity"
                   android:exported="false"
                   android:label="@string/screen_off_title"
@@ -6513,9 +6535,14 @@
                   android:label="@string/workbench_settings_title"
                   android:theme="@style/Theme.Settings.NoActionBar" />
         <activity android:name="com.resurrection.settings.nowplaying.NowPlayingActivity"
-                  android:exported="false"
+                  android:exported="true"
                   android:label="@string/now_playing_title"
-                  android:theme="@style/Theme.Settings.NoActionBar" />
+                  android:theme="@style/Theme.Settings.NoActionBar">
+            <intent-filter>
+                <action android:name="com.resurrection.settings.NOW_PLAYING" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity android:name="com.resurrection.settings.charging.ChargingAnimationActivity"
                   android:exported="false"
                   android:label="@string/charging_animation_title"
